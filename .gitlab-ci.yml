@@ -6,6 +6,7 @@ default:
 
 stages:
 - build
+- check
 
 pdf:
   stage: build
@@ -30,3 +31,15 @@ pdf:
       - build/fachschaft_print.pdf
       - build/changes.pdf
     expire_in: 1 week
+
+# Checks main.pdf against PDF/A-2u (see README).
+pdfa:
+  stage: check
+  needs: [pdf]
+  image:
+    name: verapdf/cli:v1.30.4
+    entrypoint: [""]
+  tags:
+    - Docker
+  script:
+    - /opt/verapdf/verapdf --flavour 2u --format text -v build/main.pdf

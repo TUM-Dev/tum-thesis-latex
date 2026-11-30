@@ -37,6 +37,10 @@ If you are new to LaTeX, the [Overleaf Documentation][overleaf-learn] or the [La
 
 If you still have problems with the template, feel free to [create an issue][issue]. For general LaTeX questions, use [TeX StackExchange][tex-se].
 
+## PDF/A check
+
+The template creates a PDF/A-2u file (see `pdfx` in `settings.tex`), an archival format for long-term storage. The TUM University Library recommends PDF/A when you publish on [mediaTUM][ub-ediss]. Images, fonts or packages you add can break this. `make pdfa` builds the PDF and checks it with [veraPDF][verapdf]. It uses a local `verapdf` if installed and Docker otherwise. If the PDF is not compliant, it lists the failed rules, which are explained in the [veraPDF rule docs][verapdf-rules]. `make -o pdf pdfa` checks the existing `build/main.pdf` without rebuilding it. CI runs the same check on every push.
+
 ## License
 
 [![Creative Commons License][license-image]][license]
@@ -57,6 +61,9 @@ The license **applies only to the template**; there are no restrictions on the r
 [overleaf]: https://www.overleaf.com/
 [sample-pdf]: https://raw.github.com/TUM-Dev/tum-thesis-latex/master/build/main.pdf
 [overleaf-learn]: https://www.overleaf.com/learn
+[ub-ediss]: https://www.ub.tum.de/en/ediss
+[verapdf]: https://verapdf.org
+[verapdf-rules]: https://github.com/veraPDF/veraPDF-validation-profiles/wiki/PDFA-Parts-2-and-3-rules
 [tum-sharelatex]: https://sharelatex.tum.de/ldap/login
 [template-authors]: https://github.com/TUM-Dev/tum-thesis-latex/graphs/contributors
 [template-download]: https://github.com/TUM-Dev/tum-thesis-latex/archive/master.zip

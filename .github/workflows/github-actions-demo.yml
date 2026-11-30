@@ -38,6 +38,23 @@ jobs:
         if-no-files-found: error
         retention-days: 14
 
+  # Checks the PDF from the build job against PDF/A-2u (see README).
+  # Runs on the host runner, which has Docker for veraPDF.
+  pdfa:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - uses: actions/download-artifact@v8
+      with:
+        name: thesis
+        path: build
+
+    - name: Check PDF/A
+      run: make -o pdf pdfa
+
   # Replaces one rolling release on every push to the default branch, so the
   # newest PDFs are always at the same links (see README):
   # releases/latest/download/main.pdf and releases/latest/download/changes.pdf
