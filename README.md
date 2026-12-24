@@ -31,7 +31,7 @@ The workflow then is:
 
 Until the first `review-*` tag exists, CI builds only `main.pdf`.
 
-To build `changes.pdf` locally, run `make diff` (needs `git`, `python3` and `latexdiff`, which is included in TeX Live). `make diff BASE=<rev>` compares against any other commit, branch or tag, e.g. `make diff BASE=HEAD~3`.
+To build `changes.pdf` locally, run `make diff` (needs `git`, `python3` and `latexdiff`, which is included in TeX Live). `make diff BASE=<rev>` compares against any other commit, branch or tag, e.g. `make diff BASE=HEAD~3`. `make wip` builds `wip.pdf` with only your uncommitted changes marked up.
 
 If you are new to LaTeX, the [Overleaf Documentation][overleaf-learn] or the [LaTeX Wikibook][latex-wikibook] might help.
 

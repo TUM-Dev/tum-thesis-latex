@@ -14,6 +14,7 @@ watch:
 # see diff-preamble.tex). The baseline is the newest review-* tag. Override it
 # with e.g. `make diff BASE=HEAD~3`. Requires latexdiff, git and python3.
 BASE ?= $(shell git describe --tags --abbrev=0 --match 'review-*' 2>/dev/null)
+DIFF_NAME := changes
 
 # latexdiff does not colour commands it does not know, so added or removed
 # acronyms (\ac, \acp, \acs, ...) would stay unmarked. Their text is safe to wrap.
@@ -26,11 +27,17 @@ diff:
 	git archive "$(BASE)" | tar -x -C "$(OUT)/diff-base"
 	latexdiff --flatten --math-markup=whole --preamble=diff-preamble.tex \
 		--append-safecmd="$(ACRONYM_CMDS)" --append-textcmd=acro \
-		"$(OUT)/diff-base/$(FILE).tex" $(FILE).tex > "$(OUT)/changes.tex"
-	python3 diff-navigation.py "$(OUT)/changes.tex" "$(BASE)"
+		"$(OUT)/diff-base/$(FILE).tex" $(FILE).tex > "$(OUT)/$(DIFF_NAME).tex"
+	python3 diff-navigation.py "$(OUT)/$(DIFF_NAME).tex" "$(BASE)"
 	@# The success_cmd in .latexmkrc (fachschaft_print.pdf) is for main.pdf only.
 	+latexmk -interaction=nonstopmode -outdir="$(OUT)" -pdf -halt-on-error \
-		-e '$$success_cmd = ""' "$(OUT)/changes.tex"
+		-e '$$success_cmd = ""' "$(OUT)/$(DIFF_NAME).tex"
+
+# wip.pdf: like changes.pdf, but only with the uncommitted changes.
+.PHONY: wip
+wip: BASE := HEAD
+wip: DIFF_NAME := wip
+wip: diff
 
 .PHONY: _fachschaft-print
 _fachschaft-print:
