@@ -12,7 +12,7 @@ watch:
 # changes.pdf: the thesis with everything changed since the last review marked
 # up (added text in blue, removed text struck out in red, with line numbers,
 # see diff-preamble.tex). The baseline is the newest review-* tag. Override it
-# with e.g. `make diff BASE=HEAD~3`. Requires latexdiff and git.
+# with e.g. `make diff BASE=HEAD~3`. Requires latexdiff, git and python3.
 BASE ?= $(shell git describe --tags --abbrev=0 --match 'review-*' 2>/dev/null)
 
 # latexdiff does not colour commands it does not know, so added or removed
@@ -27,6 +27,7 @@ diff:
 	latexdiff --flatten --math-markup=whole --preamble=diff-preamble.tex \
 		--append-safecmd="$(ACRONYM_CMDS)" --append-textcmd=acro \
 		"$(OUT)/diff-base/$(FILE).tex" $(FILE).tex > "$(OUT)/changes.tex"
+	python3 diff-navigation.py "$(OUT)/changes.tex" "$(BASE)"
 	@# The success_cmd in .latexmkrc (fachschaft_print.pdf) is for main.pdf only.
 	+latexmk -interaction=nonstopmode -outdir="$(OUT)" -pdf -halt-on-error \
 		-e '$$success_cmd = ""' "$(OUT)/changes.tex"

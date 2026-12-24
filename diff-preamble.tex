@@ -27,3 +27,53 @@
     moredelim=[il][\color{red}]{\%DIF\ <\ },
     moredelim=[il][\color{blue}]{\%DIF\ >\ }}%
 \fi}
+
+% Navigation between the changes. diff-navigation.py adds the overview page and
+% puts \DIFchange{<n>} in front of every change, which prints links to the
+% previous and next change and to the overview in the right margin. The
+% marginnote package would put them on the line numbers on even pages.
+\RequirePackage{bookmark}
+\newcommand*{\DIFlink}[2]{\hyperlink{DIFchange.#1}{\colorbox{black!10}{\strut#2}}}
+\newcommand*{\DIFlinks}[1]{%
+  \normalfont\footnotesize\sffamily\setlength{\fboxsep}{1.5pt}%
+  \ifnum#1>1 \DIFlink{\the\numexpr#1-1\relax}{\guilsinglleft}\,\fi
+  \DIFlink{0}{#1/\DIFchangecount}%
+  \ifnum#1<\DIFchangecount\relax\,\DIFlink{\the\numexpr#1+1\relax}{\guilsinglright}\fi}
+\makeatletter
+% The page of each change and the distance to the right margin are only known
+% after a page is finished, so they are passed to the next run in the aux file.
+\newcommand*{\DIFsetposition}[3]{%
+  \expandafter\gdef\csname DIFpage#1\endcsname{#2}%
+  \expandafter\gdef\csname DIFmargin#1\endcsname{#3}}
+\newcommand*{\DIFpage}[1]{\ifcsname DIFpage#1\endcsname\csname DIFpage#1\endcsname\else ??\fi}
+\newcommand*{\DIFmargin}[1]{\ifcsname DIFmargin#1\endcsname\csname DIFmargin#1\endcsname\else 0pt\fi}
+% \DIFprintlinks{<n>}{<raise>} prints the links without taking up any space.
+\newcommand*{\DIFprintlinks}[2]{%
+  \pdfsavepos
+  \write\@auxout{\string\DIFsetposition{#1}{\thepage}{\the\dimexpr
+    1in+\hoffset+\ifodd\if@twoside\c@page\else1\fi\oddsidemargin\else\evensidemargin\fi
+    +\textwidth+\marginparsep-\pdflastxpos sp\relax}}%
+  % The target is raised, so that a jump also shows the lines above the change.
+  \raisebox{5\baselineskip}[0pt][0pt]{\hypertarget{DIFchange.#1}{}}%
+  \rlap{\hskip\DIFmargin{#1}\raisebox{#2}[0pt][0pt]{\DIFlinks{#1}}}}
+\makeatother
+\DeclareRobustCommand*{\DIFchange}[1]{%
+  \ifhmode
+    \DIFprintlinks{#1}{0pt}\ignorespaces
+  \else
+    % Between paragraphs, put the links next to the following line. The \nobreak
+    % keeps a heading together with the text below it.
+    \begingroup
+      \dimen0=\prevdepth \nointerlineskip
+      \hbox{\DIFprintlinks{#1}{-\baselineskip}}%
+      \nobreak \prevdepth=\dimen0
+    \endgroup
+  \fi}
+\newcommand*{\DIFchangelink}[1]{%
+  \bookmark[dest=DIFchange.#1,level=1]{#1: p. \DIFpage{#1}}%
+  \mbox{\DIFlink{#1}{#1: p.~\DIFpage{#1}}} }
+\newcommand*{\DIFoverview}[1]{%
+  \pagenumbering{Alph}\thispagestyle{empty}\nolinenumbers
+  \hypertarget{DIFchange.0}{}\bookmark[dest=DIFchange.0,level=0]{Changes}%
+  \section*{Changes since #1}
+  Added text is \DIFadd{blue}, removed text is \DIFdel{red and struck out}.}

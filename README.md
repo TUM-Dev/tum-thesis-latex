@@ -13,7 +13,7 @@ If your editor supports compiling LaTeX, set it up to use `pdflatex` and `biber`
 
 ## Review workflow with your advisor
 
-Your advisor wants to give feedback on what is new, not search for the changes by comparing two PDFs. So CI builds `changes.pdf` on every push: your thesis with everything changed since the last review marked up. Added text is blue, removed text is struck out in red, and all lines are numbered, so feedback can point to "l. 312".
+Your advisor wants to give feedback on what is new, not search for the changes by comparing two PDFs. So CI builds `changes.pdf` on every push: your thesis with everything changed since the last review marked up. Added text is blue, removed text is struck out in red, and all lines are numbered, so feedback can point to "l. 312". The first page links to every change, and links in the margin jump from one change to the next.
 
 Give your advisor access to the repository. They can then download the newest PDFs at any time, without you sending files:
 
@@ -31,7 +31,7 @@ The workflow then is:
 
 Until the first `review-*` tag exists, CI builds only `main.pdf`.
 
-To build `changes.pdf` locally, run `make diff` (needs `git` and `latexdiff`, which is included in TeX Live). `make diff BASE=<rev>` compares against any other commit, branch or tag, e.g. `make diff BASE=HEAD~3`.
+To build `changes.pdf` locally, run `make diff` (needs `git`, `python3` and `latexdiff`, which is included in TeX Live). `make diff BASE=<rev>` compares against any other commit, branch or tag, e.g. `make diff BASE=HEAD~3`.
 
 If you are new to LaTeX, the [Overleaf Documentation][overleaf-learn] or the [LaTeX Wikibook][latex-wikibook] might help.
 
