@@ -31,20 +31,12 @@ diff:
 	+latexmk -interaction=nonstopmode -outdir="$(OUT)" -pdf -halt-on-error \
 		-e '$$success_cmd = ""' "$(OUT)/changes.tex"
 
-# Check that the PDF is valid PDF/A-2u, the level pdfx is set to in
-# settings.tex. Uses a local `verapdf` if installed, Docker otherwise. Lists the
-# failed rules and exits non-zero if the PDF is not compliant.
-# `make -o pdf pdfa` checks the existing PDF without rebuilding it.
-VERAPDF_IMAGE := verapdf/cli:v1.30.4
-
+# Checks the PDF against PDF/A-2u, the level set in settings.tex, and lists the
+# failed rules. `make -o pdf pdfa` skips the build. Requires verapdf.
 .PHONY: pdfa
 pdfa: pdf
-	@if command -v verapdf >/dev/null; then \
-		verapdf --flavour 2u --format text -v "$(OUT)/$(FILE).pdf"; \
-	else \
-		docker run --rm -v "$(abspath $(OUT)):/data:ro" $(VERAPDF_IMAGE) \
-			--flavour 2u --format text -v "/data/$(FILE).pdf"; \
-	fi
+	@command -v verapdf >/dev/null || { echo "verapdf not found, see https://docs.verapdf.org/install/"; exit 1; }
+	verapdf --flavour 2u --format text -v "$(OUT)/$(FILE).pdf"
 
 .PHONY: _fachschaft-print
 _fachschaft-print:
