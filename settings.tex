@@ -72,6 +72,8 @@
 
 % Add table of contents to PDF bookmarks
 \BeforeTOCHead[toc]{{\cleardoublepage\pdfbookmark[0]{\contentsname}{toc}}}
+% Give every list its own link target, otherwise its entry links to the previous chapter
+\BeforeTOCHead{\cleardoublepage\phantomsection}
 
 % Define TUM corporate design colors
 % Taken from http://portal.mytum.de/corporatedesign/index_print/vorlagen/index_farben
