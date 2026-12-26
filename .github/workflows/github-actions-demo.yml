@@ -38,6 +38,21 @@ jobs:
         if-no-files-found: error
         retention-days: 14
 
+  # Checks main.pdf against PDF/A-2u (see README). No container here, because
+  # veraPDF runs in its own Docker image.
+  pdfa:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/download-artifact@v8
+      with:
+        name: thesis
+        path: build
+
+    - name: Check PDF/A
+      run: docker run --rm -v "$PWD/build:/data:ro" verapdf/cli:latest --flavour 2u --format text -v main.pdf
+
   # Replaces one rolling release on every push to the default branch, so the
   # newest PDFs are always at the same links (see README):
   # releases/latest/download/main.pdf and releases/latest/download/changes.pdf

@@ -6,6 +6,7 @@ default:
 
 stages:
 - build
+- check
 
 pdf:
   stage: build
@@ -30,3 +31,14 @@ pdf:
       - build/fachschaft_print.pdf
       - build/changes.pdf
     expire_in: 1 week
+
+# Checks main.pdf against PDF/A-2u (see README).
+pdfa:
+  stage: check
+  # A failed pipeline would keep the artifact links in the README on the old PDFs.
+  allow_failure: true
+  image:
+    name: verapdf/cli:latest
+    entrypoint: [""]
+  script:
+    - /opt/verapdf/verapdf --flavour 2u --format text -v build/main.pdf

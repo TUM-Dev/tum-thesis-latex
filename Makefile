@@ -39,6 +39,13 @@ wip: BASE := HEAD
 wip: DIFF_NAME := wip
 wip: diff
 
+# Checks the PDF against PDF/A-2u, the level set in settings.tex, and lists the
+# failed rules. `make -o pdf pdfa` skips the build. Requires verapdf.
+.PHONY: pdfa
+pdfa: pdf
+	@command -v verapdf >/dev/null || { echo "verapdf not found, see https://docs.verapdf.org/install/"; exit 1; }
+	verapdf --flavour 2u --format text -v "$(OUT)/$(FILE).pdf"
+
 .PHONY: _fachschaft-print
 _fachschaft-print:
 	@if grep -sq '^TUM-Dev LaTeX-Thesis-Template: twoside$$' $(OUT)/$(FILE).log; then \
